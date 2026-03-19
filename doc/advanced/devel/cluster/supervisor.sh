@@ -30,13 +30,12 @@ function spawn_process {
 
     local wdir=$SPOOL_DIR/$name
     mkdir -p $wdir
-
     rm -f $wdir/{.pid,cluster-layout.zeek}
+    cp $SPOOL_DIR/cluster-layout.zeek $wdir/cluster-layout.zeek
 
     # Spawn a new shell and exec to zeek.
     (
         cd $wdir
-        cp $SPOOL_DIR/cluster-layout.zeek ./cluster-layout.zeek
         export CLUSTER_NODE=$name
         exec zeek "$@" $CLUSTER_BACKEND_ARGS
     ) &
