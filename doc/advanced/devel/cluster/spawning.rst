@@ -37,6 +37,11 @@ It's useful to always use a number suffix even if there's only a single instance
 of the process in a cluster. Don't use ``0`` padding for the numbering, it
 complicates things.
 
+When a single Zeek cluster spans multiple hosts or two interfaces are monitored,
+the naming scheme is conventionally extended to include another incrementing number
+to produce ``worker-1-1``, ``worker-1-2``, ``worker-2-1`` and ``worker-2-1``.
+There's some flexibility here, however, and any naming scheme can be chosen.
+
 These node names are used as keys in the :zeek:see:`Cluster::nodes` table. This table
 is conventionally populated via :zeek:keyword:`redef` when Zeek loads the
 ``cluster-layout.zeek`` file that has to be available somewhere in the ``ZEEKPATH``.
