@@ -1,5 +1,10 @@
 #!/bin/bash
 #
+# Minimal shell based supervisor.
+#
+# Relies on bash's SIGINT propagation for shutdown. SIGTERM does not
+# work and will orphan the processes.
+#
 # shellcheck disable=SC2086
 set -eu
 
@@ -25,12 +30,11 @@ CLUSTER_BACKEND_ARGS=${ZEEK_CLUSTER_BACKEND_ARGS:-policy/frameworks/cluster/back
 # Creates the working directory and launches a Zeek process in
 # the background the given cluster name, passing args to it.
 function spawn_process {
-    export name=$1
+    local name=$1
     shift # make "$@" in the sub shell work
 
     local wdir=$SPOOL_DIR/$name
     mkdir -p $wdir
-    rm -f $wdir/{.pid,cluster-layout.zeek}
     cp $SPOOL_DIR/cluster-layout.zeek $wdir/cluster-layout.zeek
 
     # Spawn a new shell and exec to zeek.
@@ -39,14 +43,12 @@ function spawn_process {
         export CLUSTER_NODE=$name
         exec zeek "$@" $CLUSTER_BACKEND_ARGS
     ) &
-
-    echo $! >$wdir/.pid
 }
 
 zeek-cluster-layout-generator \
     -L $LOGGERS \
     -P $PROXIES \
-    -W $WORKERS -o ${SPOOL_DIR}/cluster-layout.zeek
+    -W $WORKERS -o $SPOOL_DIR/cluster-layout.zeek
 
 # Spawn all the different processes, go go go!
 spawn_process manager $ARGS
